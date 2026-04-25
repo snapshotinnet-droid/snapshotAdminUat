@@ -1,103 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>AR Spectacles</title>
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-    }
-    video, canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-    }
-  </style>
-  <!-- Load Mediapipe FaceMesh -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Login</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+}
+
+.login-box{
+  width:360px;
+  padding:30px;
+  border-radius:18px;
+  backdrop-filter:blur(16px);
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.2);
+}
+
+.login-box h2{
+  text-align:center;
+  margin-bottom:20px;
+  font-weight:500;
+}
+
+.form-group{
+  width:100%;
+  margin-bottom:15px;
+}
+
+.form-group input{
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.12);
+  color:#fff;
+  font-size:14px;
+}
+
+.btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#00c6ff;
+  color:#000;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:5px;
+}
+
+.btn-secondary{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:rgba(255,255,255,0.2);
+  color:#fff;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.links{
+  margin-top:15px;
+  text-align:center;
+}
+
+.links button{
+  background:none;
+  border:none;
+  color:#00ffd0;
+  cursor:pointer;
+  font-size:13px;
+  margin-top:8px;
+}
+</style>
 </head>
+
 <body>
-  <video id="video" autoplay playsinline></video>
-  <canvas id="canvas"></canvas>
-  <img id="glasses" src="images.png" style="display:none" />
 
-  <script>
-    const video = document.getElementById('video');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const glasses = document.getElementById('glasses');
+<div class="login-box">
+  <h2>Admin Login</h2>
 
-    // Resize canvas to full screen
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+  <div class="form-group">
+    <input type="text" placeholder="Username">
+  </div>
 
-    // Setup FaceMesh
-    const faceMesh = new FaceMesh({
-      locateFile: (file) => {
-        return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
-      }
-    });
+  <div class="form-group">
+    <input type="password" placeholder="Password">
+  </div>
 
-    faceMesh.setOptions({
-      maxNumFaces: 1,
-      refineLandmarks: true,
-      minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5
-    });
+  <button class="btn" onclick="location.href='artwork-list.html'">Login</button>
 
-    faceMesh.onResults(onResults);
+  <button class="btn-secondary" onclick="alert('Reset password flow here')">
+    Reset Password
+  </button>
 
-    function onResults(results) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+  <div class="links">
+    <button onclick="location.href='signup.html'">
+      Create New Account (Signup)
+    </button>
+  </div>
 
-      if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
-        const landmarks = results.multiFaceLandmarks[0];
+</div>
 
-        // Get left and right eye positions (landmark indexes from MediaPipe FaceMesh spec)
-        const leftEye = landmarks[33];  // left eye outer corner
-        const rightEye = landmarks[263]; // right eye outer corner
-
-        const x1 = leftEye.x * canvas.width;
-        const y1 = leftEye.y * canvas.height;
-        const x2 = rightEye.x * canvas.width;
-        const y2 = rightEye.y * canvas.height;
-
-        // Calculate center and size
-        const glassesWidth = Math.hypot(x2 - x1, y2 - y1) * 2.5;
-        const glassesHeight = glassesWidth * (glasses.height / glasses.width);
-        const centerX = (x1 + x2) / 2;
-        const centerY = (y1 + y2) / 2;
-
-        // Save canvas state
-        ctx.save();
-        // Move to center
-        ctx.translate(centerX, centerY);
-        // Rotate based on eye slope
-        const angle = Math.atan2(y2 - y1, x2 - x1);
-        ctx.rotate(angle);
-        // Draw glasses
-        ctx.drawImage(glasses, -glassesWidth / 2, -glassesHeight / 2, glassesWidth, glassesHeight);
-        ctx.restore();
-      }
-    }
-
-    // Setup camera
-    const camera = new Camera(video, {
-      onFrame: async () => {
-        await faceMesh.send({ image: video });
-      },
-      width: 640,
-      height: 480
-    });
-    camera.start();
-  </script>
 </body>
 </html>
